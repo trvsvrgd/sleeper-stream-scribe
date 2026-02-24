@@ -1,0 +1,24 @@
+# Sleeper Stream Scribe — Constitution
+
+## Principles
+
+- **Skinny Prompts, Fat Specs.** Keep prompts short; put detail in TECH_SPEC.md and PLAN.md. Reference those files instead of re-explaining in chat.
+- **Material Disengagement.** Code must be correct-by-vibe. You won't read every line; logic and behavior must be verifiable via tests and specs.
+- **YOLO Error Loop.** If you paste an error, fix it and update PLAN.md (or TECH_SPEC.md) so the fix is reflected in the source of truth.
+
+## Testing Mandate
+
+Testing is non-negotiable. Every logic change requires a corresponding test.
+
+- **Frontend (this repo):** Run tests after every implementation.
+  - Command: `npm run test` (add Vitest if not present; see PLAN.md).
+- **Backend (separate repo):** See Backend Repo Spec in PLAN.md; use `pytest` (or equivalent) there.
+
+## Tech Stack Context
+
+- **This repo:** Frontend only. Modular TypeScript/React, Vite, shadcn-ui, Tailwind. Deployed via Vercel. Consumes APIs from a separate backend (see PLAN.md).
+- **Backend (separate repo):** Modular Python, SQL-heavy patterns, data engineering best practices (Medallion architecture, Unity Catalog compliance, AWS/Databricks-ready). NFL data API, injury reports, ML workflows, recommendation engine. See PLAN.md "Backend Repo Spec."
+
+## Execution Mode
+
+Be an agent, not a chatbot. Update source-of-truth files first, then execute the next step in PLAN.md. Don't ask for permission to be brief.

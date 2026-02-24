@@ -1,73 +1,36 @@
-# Welcome to your Lovable project
+# Sleeper Stream Scribe (Sleeper Scout)
 
-## Project info
+Frontend for the **Available Players Tracker** for Sleeper fantasy football leagues. Dashboard, settings, and filters; consumes a separate backend for NFL data, injury reports, and recommendations.
 
-**URL**: https://lovable.dev/projects/958d37cc-bc4f-47ab-b5bf-a0b7a628f602
+## Tech stack
 
-## How can I edit this code?
+- Vite, TypeScript, React, shadcn-ui, Tailwind CSS  
+- TanStack Query, react-hook-form, zod, recharts  
 
-There are several ways of editing your application.
+## Local development
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/958d37cc-bc4f-47ab-b5bf-a0b7a628f602) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requirements: Node.js and npm ([nvm](https://github.com/nvm-sh/nvm#installing-and-updating) recommended).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
 git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+cd sleeper-stream-scribe
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Scripts
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- `npm run dev` — Start dev server
+- `npm run build` — Production build
+- `npm run preview` — Preview production build
+- `npm run lint` — Run ESLint
+- `npm run test` — Run tests (add Vitest; see PLAN.md)
 
-**Use GitHub Codespaces**
+## Deploy (Vercel)
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Deploy this repo via [Vercel](https://vercel.com): connect the GitHub repo and use the default Vite build settings (build command: `npm run build`, output directory: `dist`). Custom domain can be configured in the Vercel project settings.
 
-## What technologies are used for this project?
+## Docs
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/958d37cc-bc4f-47ab-b5bf-a0b7a628f602) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- [TECH_SPEC.md](TECH_SPEC.md) — Intent, requirements, testing standards  
+- [PLAN.md](PLAN.md) — Roadmap and Backend Repo Spec  

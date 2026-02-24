@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -7,53 +8,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search, Download, RefreshCw, Filter, TrendingUp, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { fetchPlayers } from '@/lib/api';
+import {
+  filterAndSortPlayers,
+  getStatusBadgeClass,
+  countTrending,
+  countActive,
+  type SortOption,
+} from '@/lib/players';
 
-// Mock data for demonstration
-const mockPlayers = [
-  { id: '1', name: 'DeAndre Hopkins', position: 'WR', team: 'TEN', status: 'Active', age: 31, trending: 1 },
-  { id: '2', name: 'Ezekiel Elliott', position: 'RB', team: 'NE', status: 'Active', age: 28, trending: null },
-  { id: '3', name: 'Hunter Henry', position: 'TE', team: 'NE', status: 'Active', age: 29, trending: 5 },
-  { id: '4', name: 'Ryan Tannehill', position: 'QB', team: 'FA', status: 'Out', age: 35, trending: null },
-  { id: '5', name: 'Michael Thomas', position: 'WR', team: 'NO', status: 'Questionable', age: 30, trending: 3 },
-  { id: '6', name: 'Leonard Fournette', position: 'RB', team: 'FA', status: 'Active', age: 28, trending: 8 },
-  { id: '7', name: 'Robbie Gould', position: 'K', team: 'SF', status: 'Active', age: 41, trending: null },
-  { id: '8', name: 'Titans D/ST', position: 'DST', team: 'TEN', status: 'Active', age: null, trending: 2 },
-];
+const PLAYERS_QUERY_KEY = ['players'] as const;
 
 const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [positionFilter, setPositionFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('trending');
+  const [sortBy, setSortBy] = useState<SortOption>('trending');
   const { toast } = useToast();
 
-  // Filter and sort players
-  const filteredPlayers = mockPlayers
-    .filter(player => {
-      const matchesSearch = player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           player.team.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesPosition = positionFilter === 'all' || player.position === positionFilter;
-      const matchesStatus = statusFilter === 'all' || player.status === statusFilter;
-      return matchesSearch && matchesPosition && matchesStatus;
-    })
-    .sort((a, b) => {
-      if (sortBy === 'trending') {
-        if (a.trending && b.trending) return a.trending - b.trending;
-        if (a.trending && !b.trending) return -1;
-        if (!a.trending && b.trending) return 1;
-        return a.name.localeCompare(b.name);
-      }
-      return a.name.localeCompare(b.name);
-    });
+  const { data: players = [], isLoading, isError, refetch } = useQuery({
+    queryKey: PLAYERS_QUERY_KEY,
+    queryFn: () => fetchPlayers(),
+  });
 
-  const getStatusBadge = (status: string) => {
-    const variants: Record<string, string> = {
-      'Active': 'bg-player-active text-success-foreground',
-      'Questionable': 'bg-player-questionable text-warning-foreground',
-      'Out': 'bg-player-out text-destructive-foreground'
-    };
-    return variants[status] || 'bg-muted text-muted-foreground';
-  };
+  const filteredPlayers = filterAndSortPlayers(players, {
+    searchTerm,
+    positionFilter,
+    statusFilter,
+  }, sortBy);
 
   const handleExport = () => {
     toast({
@@ -64,11 +46,28 @@ const Dashboard = () => {
   };
 
   const handleRefresh = () => {
+    refetch();
     toast({
       title: "Data Refreshed",
       description: "Player data has been updated from Sleeper.",
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-muted-foreground">Loading players...</p>
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-2">
+        <p className="text-destructive">Failed to load players.</p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -94,7 +93,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-team-accent">
-              {filteredPlayers.filter(p => p.trending).length}
+              {countTrending(filteredPlayers)}
             </div>
             <p className="text-xs text-muted-foreground">
               Hot waiver wire adds
@@ -111,7 +110,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-player-active">
-              {filteredPlayers.filter(p => p.status === 'Active').length}
+              {countActive(filteredPlayers)}
             </div>
             <p className="text-xs text-muted-foreground">
               Ready to play
@@ -220,7 +219,7 @@ const Dashboard = () => {
                     </TableCell>
                     <TableCell className="font-mono text-sm">{player.team}</TableCell>
                     <TableCell>
-                      <Badge className={getStatusBadge(player.status)}>
+                      <Badge className={getStatusBadgeClass(player.status)}>
                         {player.status}
                       </Badge>
                     </TableCell>
