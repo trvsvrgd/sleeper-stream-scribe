@@ -21,11 +21,14 @@ import {
   Users
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { togglePosition as togglePositionInList, canConnectLeague, ALL_POSITIONS } from '@/lib/players';
+import { validateLeague } from '@/lib/api';
 
 const Settings = () => {
   const [leagueId, setLeagueId] = useState('');
   const [leagueName, setLeagueName] = useState('');
   const [isConnected, setIsConnected] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
   const [positions, setPositions] = useState(['QB', 'RB', 'WR', 'TE']);
   const [activeOnly, setActiveOnly] = useState(true);
   const [excludeIR, setExcludeIR] = useState(true);
@@ -36,18 +39,34 @@ const Settings = () => {
   const [timezone, setTimezone] = useState('America/Chicago');
   const { toast } = useToast();
 
-  const allPositions = ['QB', 'RB', 'WR', 'TE', 'DST', 'K'];
-
   const handleConnectLeague = async () => {
-    if (!leagueId.trim()) return;
-    
-    // Mock API call to validate league
-    setIsConnected(true);
-    setLeagueName('The Championship League');
-    toast({
-      title: "League Connected Successfully",
-      description: "Your Sleeper league has been validated and connected.",
-    });
+    if (!canConnectLeague(leagueId)) return;
+    setIsConnecting(true);
+    try {
+      const result = await validateLeague(leagueId);
+      if (result.valid) {
+        setIsConnected(true);
+        setLeagueName(result.league_name || 'The Championship League');
+        toast({
+          title: "League Connected Successfully",
+          description: "Your Sleeper league has been validated and connected.",
+        });
+      } else {
+        toast({
+          title: "Connection Failed",
+          description: "Could not validate league. Check the League ID and try again.",
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Connection Failed",
+        description: "Could not reach the server. Try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsConnecting(false);
+    }
   };
 
   const handleTestEmail = () => {
@@ -64,12 +83,8 @@ const Settings = () => {
     });
   };
 
-  const togglePosition = (position: string) => {
-    setPositions(prev => 
-      prev.includes(position) 
-        ? prev.filter(p => p !== position)
-        : [...prev, position]
-    );
+  const handleTogglePosition = (position: string) => {
+    setPositions((prev) => togglePositionInList(prev, position));
   };
 
   return (
@@ -105,10 +120,14 @@ const Settings = () => {
               />
               <Button 
                 onClick={handleConnectLeague}
-                disabled={!leagueId.trim()}
+                disabled={!canConnectLeague(leagueId) || isConnecting}
                 variant={isConnected ? "secondary" : "default"}
               >
-                {isConnected ? (
+                {isConnecting ? (
+                  <>
+                    <span className="animate-pulse">Connecting...</span>
+                  </>
+                ) : isConnected ? (
                   <>
                     <Check className="h-4 w-4 mr-2" />
                     Connected
@@ -152,7 +171,7 @@ const Settings = () => {
           <div className="space-y-3">
             <Label>Positions to Include</Label>
             <div className="flex flex-wrap gap-2">
-              {allPositions.map(position => (
+              {ALL_POSITIONS.map(position => (
                 <Badge
                   key={position}
                   variant={positions.includes(position) ? "default" : "outline"}
@@ -161,7 +180,7 @@ const Settings = () => {
                       ? 'bg-team-primary text-primary-foreground hover:bg-primary-hover' 
                       : 'hover:bg-muted'
                   }`}
-                  onClick={() => togglePosition(position)}
+                  onClick={() => handleTogglePosition(position)}
                 >
                   {position}
                 </Badge>
