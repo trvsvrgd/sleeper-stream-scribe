@@ -25,6 +25,13 @@ Sleeper Scout is a fantasy football **Available Players Tracker** for Sleeper le
 
 No backend in this repo. Backend (NFL API, injury, ML, recommendation engine) lives in a **separate repo**; see PLAN.md "Backend Repo Spec."
 
+## Development Environment Baseline
+
+- Use Node.js from `.nvmrc` to reduce version drift across local/cloud agents.
+- Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` when connecting to backend.
+- Bootstrap command: `npm run setup:dev` (install dependencies, seed `.env.local` if missing, run tests).
+- Daily workflow: `npm run dev` for local UI development and `npm run test` after logic changes.
+
 ## Current File Audit (Relevant)
 
 - `src/pages/Index.tsx` — Renders Dashboard.

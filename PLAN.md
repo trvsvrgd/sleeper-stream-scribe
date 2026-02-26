@@ -12,6 +12,7 @@
 | Add Vitest and test script (`npm run test`); add `src/test/setup.ts`, `src/lib/utils.test.ts` | `npm run test -- --run` passes (2 tests). |
 | Phase 1: Extract player logic to `src/lib/players.ts`; add `src/lib/players.test.ts`; refactor Dashboard/Settings to use it | 20 tests pass; Dashboard/Settings use `filterAndSortPlayers`, `getStatusBadgeClass`, `countTrending`, `countActive`, `togglePosition`, `canConnectLeague`. |
 | Phase 2: API client ([src/lib/api.ts](src/lib/api.ts)), [docs/api-contract.md](docs/api-contract.md), MSW handlers ([src/test/mocks/handlers.ts](src/test/mocks/handlers.ts)); Dashboard uses `useQuery` + `fetchPlayers`, refresh triggers refetch; Settings uses `validateLeague`; injury endpoint stub `fetchInjuryReport`; API tests with MSW | 26 tests pass; Dashboard loads/refetches via API; Settings connect calls backend; injury stub in place. |
+| Dev environment setup baseline (`.nvmrc`, `.env.example`, `scripts/setup-dev.sh`, `npm run setup:dev`, README updates) | `npm run setup:dev` installs deps, seeds `.env.local` from template, and runs tests. |
 
 ---
 

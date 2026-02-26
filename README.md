@@ -14,17 +14,24 @@ Requirements: Node.js and npm ([nvm](https://github.com/nvm-sh/nvm#installing-an
 ```sh
 git clone <YOUR_GIT_URL>
 cd sleeper-stream-scribe
-npm i
+nvm install
+nvm use
+npm run setup:dev
 npm run dev
 ```
+
+`npm run setup:dev` installs dependencies, creates `.env.local` from `.env.example` when missing, and runs tests.
+
+To connect the backend API, set `VITE_API_BASE_URL` in `.env.local`.
 
 ## Scripts
 
 - `npm run dev` — Start dev server
+- `npm run setup:dev` — Bootstrap local environment (install + env template + test run)
 - `npm run build` — Production build
 - `npm run preview` — Preview production build
 - `npm run lint` — Run ESLint
-- `npm run test` — Run tests (add Vitest; see PLAN.md)
+- `npm run test` — Run tests (Vitest)
 
 ## Deploy (Vercel)
 
